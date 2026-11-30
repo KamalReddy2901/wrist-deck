@@ -94,4 +94,10 @@ phone separately; both can stay connected to the Mac at the same time.
 | *Mac forgot this watch* | The watch was removed on the Mac. Pair again. |
 | Laggy cursor | Settings → Diagnostics on the watch. RTT p95 above ~40 ms means Wi-Fi trouble: move closer to the router, or use the 5 GHz band. |
 
+## Tech stack
+
+- **Watch and phone**: Kotlin, Jetpack Compose (Compose for Wear OS 1.7.2 on the watch), shared `android/shared` module for the link and design. Package `app.wristdeck` (watch) and `app.wristdeck.phone`.
+- **Mac**: Swift, SwiftPM, AppKit + SwiftUI menu-bar app, CryptoKit, Core Graphics events, Network.framework with Bonjour (`_wristdeck._tcp`).
+- **Link**: persistent TCP on port 47820, X25519 pairing with a 6-digit code, AES-GCM encrypted records. See [PROTOCOL](docs/PROTOCOL.md).
+
 Docs: [PRODUCT](PRODUCT.md) · [ARCHITECTURE](ARCHITECTURE.md) · [PROTOCOL](docs/PROTOCOL.md) · [TESTING](TESTING.md) · [ROADMAP](ROADMAP.md) · [CHANGELOG](CHANGELOG.md) · [AGENTS](AGENTS.md)
