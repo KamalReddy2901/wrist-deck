@@ -11,6 +11,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/WristDeck"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp -R Resources/Fonts "$APP/Contents/Resources/Fonts"   # Doto, Space Mono, Space Grotesk (OFL)
 
 # Sign with a stable identity if one exists, so macOS keeps the Accessibility grant across
 # rebuilds. Ad-hoc signing works too, but every rebuild then needs Accessibility re-enabled.

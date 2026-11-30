@@ -82,7 +82,7 @@ fun HomeScreen(links: LinkController, onRemote: () -> Unit, onTrackpad: () -> Un
 private fun ListScreen(content: ScalingLazyListScope.() -> Unit) {
     val state = rememberScalingLazyListState()
     ScalingLazyColumn(
-        Modifier.fillMaxSize().background(Palette.Bg),
+        Modifier.fillMaxSize(),
         state = state,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -91,7 +91,6 @@ private fun ListScreen(content: ScalingLazyListScope.() -> Unit) {
 }
 
 private fun fmt(f: Float) = if (f == f.toInt().toFloat()) "%.1f".format(f) else "%.2f".format(f).trimEnd('0')
-private fun onOff(b: Boolean) = if (b) "On" else "Off"
 
 @Composable
 fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () -> Unit, onHidLab: () -> Unit) {
@@ -102,7 +101,7 @@ fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () 
     fun step(v: Float, d: Float, lo: Float, hi: Float) = (Math.round((v + d) * 100) / 100f).coerceIn(lo, hi)
 
     ListScreen {
-        item { Label("Settings", size = 12.sp, modifier = Modifier.padding(top = 18.dp)) }
+        item { Digits("SETUP", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
         item { SettingRow("Mac", if (paired) links.pairing.load()?.macName ?: "Paired" else "Not paired · tap to pair", onClick = onPair) }
         item {
             SettingRow("Connection", if (prefs.transport == TransportMode.MAC_APP) "Mac app · Wi-Fi" else "Bluetooth · beta", onClick = {
@@ -113,18 +112,18 @@ fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () 
         item { SettingRow("Pointer speed", fmt(prefs.sensitivity), { s.update { it.copy(sensitivity = step(it.sensitivity, -0.25f, 0.25f, 3f)) } }, { s.update { it.copy(sensitivity = step(it.sensitivity, 0.25f, 0.25f, 3f)) } }) }
         item { SettingRow("Acceleration", fmt(prefs.acceleration), { s.update { it.copy(acceleration = step(it.acceleration, -0.25f, 0f, 2f)) } }, { s.update { it.copy(acceleration = step(it.acceleration, 0.25f, 0f, 2f)) } }) }
         item { SettingRow("Scroll speed", fmt(prefs.scrollSpeed), { s.update { it.copy(scrollSpeed = step(it.scrollSpeed, -0.25f, 0.25f, 3f)) } }, { s.update { it.copy(scrollSpeed = step(it.scrollSpeed, 0.25f, 0.25f, 3f)) } }) }
-        item { SettingRow("Reverse scroll", onOff(prefs.reverseScroll), onClick = { s.update { it.copy(reverseScroll = !it.reverseScroll) } }) }
-        item { SettingRow("Keep screen on", onOff(prefs.keepAwake), onClick = { s.update { it.copy(keepAwake = !it.keepAwake) } }) }
-        item { SettingRow("Bezel changes slides", onOff(prefs.bezelSlides), onClick = { s.update { it.copy(bezelSlides = !it.bezelSlides) } }) }
-        item { SettingRow("Haptics", onOff(prefs.haptics), onClick = { s.update { it.copy(haptics = !it.haptics) }; links.haptics.enabled = !prefs.haptics }) }
+        item { ToggleRow("Reverse scroll", prefs.reverseScroll) { s.update { it.copy(reverseScroll = !it.reverseScroll) } } }
+        item { ToggleRow("Keep screen on", prefs.keepAwake) { s.update { it.copy(keepAwake = !it.keepAwake) } } }
+        item { ToggleRow("Bezel changes slides", prefs.bezelSlides) { s.update { it.copy(bezelSlides = !it.bezelSlides) } } }
+        item { ToggleRow("Haptics", prefs.haptics) { links.haptics.enabled = !prefs.haptics; s.update { it.copy(haptics = !it.haptics) } } }
         item { SettingRow("Diagnostics", "Latency", onClick = onDiagnostics) }
         item { SettingRow("Bluetooth HID lab", "Experiment", onClick = onHidLab) }
         item {
             if (status.connected) SettingRow("Link", "Disconnect", onClick = { links.disconnect() })
             else SettingRow("Link", "Reconnect", onClick = { links.restart() })
         }
-        if (paired) item { SettingRow("Forget Mac", "Unpair", onClick = { links.forget() }) }
-        item { Body("Wrist Deck 0.3.0", size = 10.sp, modifier = Modifier.padding(bottom = 24.dp)) }
+        if (paired) item { SettingRow("Forget Mac", "Unpair", attention = true, onClick = { links.forget() }) }
+        item { Body("Wrist Deck 0.4.0", size = 10.sp, modifier = Modifier.padding(bottom = 24.dp)) }
     }
 }
 
@@ -175,14 +174,14 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Label(if (phase == "done") "Paired" else "Code", color = Palette.Dim, size = 10.sp)
                 Spacer(Modifier.height(6.dp))
-                Label(if (code.length == 6) code.substring(0, 3) + " " + code.substring(3) else "···", size = 30.sp, color = if (phase == "done") Palette.Accent else Palette.Text)
+                Digits(if (code.length == 6) code.substring(0, 3) + " " + code.substring(3) else "···", size = 36.sp)
                 Spacer(Modifier.height(8.dp))
                 Body(if (phase == "done") "Ready" else "Check it matches on your Mac, then click Allow", modifier = Modifier.width(170.dp))
             }
         }
         "error" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Body(error, color = Palette.Text, modifier = Modifier.width(170.dp))
+                Body(error, color = Palette.Red, modifier = Modifier.width(170.dp))
                 Spacer(Modifier.height(10.dp))
                 MenuButton("Try again", 130.dp, 44.dp) { phase = "search" }
             }
@@ -193,8 +192,8 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     manual, { manual = it.filter { c -> c.isDigit() || c == '.' || c == ':' } },
-                    textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center),
-                    cursorBrush = SolidColor(Palette.Accent),
+                    textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp, fontFamily = Fonts.Mono, textAlign = TextAlign.Center),
+                    cursorBrush = SolidColor(Palette.Text),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                     singleLine = true,
                     modifier = Modifier.width(170.dp).clip(RoundedCornerShape(20.dp)).background(Palette.Surface).padding(10.dp),
@@ -208,7 +207,7 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
             }
         }
         else -> ListScreen {
-            item { Label("Pair Mac", size = 12.sp, modifier = Modifier.padding(top = 18.dp)) }
+            item { Digits("PAIR", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
             item { Body(if (!hasWifi) "Turning on Wi-Fi…" else if (found.isEmpty()) "Looking for Macs. On the Mac, open Wrist Deck → Pair New Watch" else "Choose your Mac", modifier = Modifier.width(170.dp)) }
             found.forEach { m: FoundMac -> item { SettingRow(m.address.address?.hostAddress ?: "", m.name, onClick = { pairWith(m.address) }) } }
             item { SettingRow("No Mac listed?", "Enter IP address", onClick = { phase = "manual" }) }
@@ -225,9 +224,16 @@ fun DiagnosticsScreen(links: LinkController) {
     val status by links.status.collectAsState()
     @Suppress("UNUSED_EXPRESSION") tick
     ListScreen {
-        item { Label("Diagnostics", size = 12.sp, modifier = Modifier.padding(top = 18.dp)) }
+        item { Digits("DIAG", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
         item { Body(if (links.transport === links.tcp) "Wi-Fi link to Mac app" else "Bluetooth HID", color = Palette.Text) }
         item { Body(statusText(status)) }
+        item {
+            val r = d.rtt.summary()
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Digits(if (r.count == 0L) "--" else "%.1f".format(r.p50 / 1000.0), size = 34.sp)
+                Label("ms round trip · p50", color = Palette.Dim, size = 9.sp)
+            }
+        }
         item { Stat("Round trip (network)", d.rtt.summary().toString()) }
         item { Stat("Mac inject p50 / p95", "%.2f / %.2f ms".format(d.macInjectP50 / 1000.0, d.macInjectP95 / 1000.0)) }
         item { Stat("Watch input handling", d.inputProcessing.summary().toString()) }
@@ -268,7 +274,7 @@ fun HidLabScreen(links: LinkController) {
     LaunchedEffect(Unit) { while (true) { hidStatus = hid.status; delay(300) } }
 
     ListScreen {
-        item { Label("HID lab", size = 12.sp, modifier = Modifier.padding(top = 18.dp)) }
+        item { Digits("HID LAB", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
         item { Body("Tests whether this watch can be a Bluetooth keyboard and mouse for the Mac, with no Mac app.", modifier = Modifier.width(170.dp), size = 10.sp) }
         item { Body(statusText(hidStatus), color = Palette.Text) }
         item {

@@ -7,6 +7,8 @@ import WristDeckCore
 struct WristDeckApp: App {
     @StateObject private var model = AppModel()
 
+    init() { Theme.registerFonts() }
+
     var body: some Scene {
         MenuBarExtra {
             MenuContent(model: model)
@@ -135,36 +137,42 @@ final class AppModel: ObservableObject, ServerDelegate {
 
 // MARK: - Menu UI
 
-private let accent = Color(red: 1.0, green: 0.353, blue: 0.122)
-
 struct MenuContent: View {
     @ObservedObject var model: AppModel
 
+    private var glyph: Glyph {
+        if !model.accessibility || !model.inputEnabled || !model.listening { return .attention }
+        return model.watchName != nil ? .ready : .busy
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             header
-            Divider()
             if let p = model.pending { pairingPrompt(p) }
             else if model.pairingUntil != nil { pairingWaiting }
             controls
-            Divider()
+            rule
             watchesList
-            Divider()
+            rule
             diagnostics
-            Divider()
+            rule
             footer
         }
-        .padding(14)
-        .frame(width: 300)
+        .padding(16)
+        .frame(width: 310)
+        .background(ZStack { Theme.bg; DotGrid() })
+        .environment(\.colorScheme, .dark)
     }
 
+    private var rule: some View { Rectangle().fill(Theme.line).frame(height: 1) }
+
     private var header: some View {
-        HStack(spacing: 8) {
-            Circle().fill(model.watchName != nil ? accent : Color.secondary.opacity(0.4)).frame(width: 9, height: 9)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Wrist Deck").font(.headline)
-                Text(model.watchName.map { "Connected · \($0)" } ?? (model.listening ? "Waiting for watch" : "Starting…"))
-                    .font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 10) {
+            GlyphRing(glyph: glyph, size: 18)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("WRIST DECK").font(Theme.doto(20)).foregroundStyle(Theme.text)
+                MonoLabel(model.watchName.map { "Connected · \($0)" } ?? (model.listening ? "Waiting for watch" : "Starting"),
+                          color: model.watchName != nil ? Theme.text : Theme.dim)
             }
             Spacer()
         }
@@ -172,92 +180,104 @@ struct MenuContent: View {
 
     private func pairingPrompt(_ p: PendingPairing) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Pair \(p.watchName)?").font(.subheadline.weight(.semibold))
+            MonoLabel("Pair \(p.watchName)?", color: Theme.text)
             Text(p.code.prefix(3) + " " + p.code.suffix(3))
-                .font(.system(size: 30, weight: .bold, design: .monospaced))
-            Text("Allow only if the watch shows the same code.").font(.caption).foregroundStyle(.secondary)
+                .font(Theme.doto(40)).foregroundStyle(Theme.text)
+            Text("Allow only if the watch shows the same code.").font(Theme.body(11)).foregroundStyle(Theme.dim)
             HStack {
-                Button("Deny") { model.decide(false) }
+                Button("Deny") { model.decide(false) }.buttonStyle(PillButtonStyle())
                 Spacer()
-                Button("Allow") { model.decide(true) }.keyboardShortcut(.defaultAction)
+                Button("Allow") { model.decide(true) }.buttonStyle(PillButtonStyle(primary: true)).keyboardShortcut(.defaultAction)
             }
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.12)))
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
     }
 
     private var pairingWaiting: some View {
-        HStack {
-            ProgressView().controlSize(.small)
-            Text("On the watch: Settings → Mac → pick this Mac").font(.caption)
+        HStack(spacing: 8) {
+            GlyphRing(glyph: .busy, size: 12)
+            Text("On the watch: Settings → Mac → pick this Mac").font(Theme.body(11)).foregroundStyle(Theme.text)
             Spacer()
-            Button("Cancel") { model.cancelPairing() }.controlSize(.small)
+            Button("Cancel") { model.cancelPairing() }.buttonStyle(PillButtonStyle())
         }
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle("Remote input", isOn: $model.inputEnabled)
-                .toggleStyle(.switch).tint(accent)
-            HStack {
-                Image(systemName: model.accessibility ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(model.accessibility ? accent : Color.yellow)
-                Text(model.accessibility ? "Accessibility allowed" : "Accessibility needed to send keys")
-                    .font(.caption)
-                Spacer()
-                if !model.accessibility {
-                    Button("Open…") {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $model.inputEnabled) { MonoLabel("Remote input", color: model.inputEnabled ? Theme.text : Theme.red) }
+                .toggleStyle(PillToggleStyle())
+            HStack(spacing: 8) {
+                if model.accessibility {
+                    MonoLabel("Accessibility allowed")
+                } else {
+                    Circle().fill(Theme.red).frame(width: 6, height: 6)
+                    MonoLabel("Accessibility needed", color: Theme.red)
+                    Spacer()
+                    Button("Open") {
                         Injector.promptForTrust()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-                    }.controlSize(.small)
+                    }.buttonStyle(PillButtonStyle(primary: true))
                 }
             }
-            if let name = model.lastPaired { Text("Paired \(name)").font(.caption).foregroundStyle(accent) }
+            if let name = model.lastPaired { MonoLabel("Paired \(name)", color: Theme.text) }
         }
     }
 
     private var watchesList: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Paired watches").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                MonoLabel("Paired watches")
                 Spacer()
-                Button("Pair New Watch…") { model.openPairing() }.controlSize(.small)
+                Button("Pair new watch") { model.openPairing() }
+                    .buttonStyle(PillButtonStyle(primary: true))
                     .disabled(model.pairingUntil != nil || model.pending != nil)
             }
             if model.watches.isEmpty {
-                Text("None yet").font(.caption).foregroundStyle(.secondary)
+                Text("None yet").font(Theme.body(11)).foregroundStyle(Theme.dim)
             }
             ForEach(model.watches, id: \.id) { w in
                 HStack {
-                    Text(w.name).font(.caption)
+                    Text(w.name).font(Theme.body(12, medium: true)).foregroundStyle(Theme.text)
                     Spacer()
-                    Button("Remove") { model.revoke(w) }.controlSize(.small)
+                    Button("Remove") { model.revoke(w) }.buttonStyle(PillButtonStyle())
                 }
             }
         }
     }
 
     private var diagnostics: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Diagnostics").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(String(format: "Receive → event posted: p50 %.2f ms · p95 %.2f ms", model.injectP50, model.injectP95))
-                .font(.caption.monospacedDigit())
-            Text("\(model.injectCount) events · port \(model.port.map { "\($0)" } ?? "–")")
-                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-            Text("Network round trip is shown on the watch (Settings → Diagnostics).")
-                .font(.caption2).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            MonoLabel("Receive → event posted")
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(String(format: "%.2f", model.injectP50)).font(Theme.doto(26)).foregroundStyle(Theme.text)
+                    MonoLabel("p50 ms", size: 9)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(String(format: "%.2f", model.injectP95)).font(Theme.doto(26)).foregroundStyle(Theme.text)
+                    MonoLabel("p95 ms", size: 9)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(model.injectCount)").font(Theme.doto(26)).foregroundStyle(Theme.text)
+                    MonoLabel("events", size: 9)
+                }
+            }
+            MonoLabel("Port \(model.port.map { "\($0)" } ?? "–") · round trip shown on watch", size: 9)
         }
     }
 
     private var footer: some View {
-        HStack {
-            Toggle("Launch at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
-                .toggleStyle(.checkbox).font(.caption)
+        HStack(spacing: 8) {
+            Toggle(isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) })) { MonoLabel("Login") }
+                .toggleStyle(PillToggleStyle())
+                .frame(width: 92)
             Spacer()
             if model.watchName != nil {
-                Button("Disconnect") { model.server.disconnectAll() }.controlSize(.small)
+                Button("Disconnect") { model.server.disconnectAll() }.buttonStyle(PillButtonStyle())
             }
-            Button("Quit") { model.server.stop(); NSApp.terminate(nil) }.controlSize(.small)
+            Button("Quit") { model.server.stop(); NSApp.terminate(nil) }.buttonStyle(PillButtonStyle())
         }
     }
 }

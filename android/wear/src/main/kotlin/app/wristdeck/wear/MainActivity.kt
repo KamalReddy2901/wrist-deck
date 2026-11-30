@@ -19,6 +19,7 @@ import app.wristdeck.wear.ui.Palette
 import app.wristdeck.wear.ui.RemoteScreen
 import app.wristdeck.wear.ui.SettingsScreen
 import app.wristdeck.wear.ui.TrackpadScreen
+import app.wristdeck.wear.ui.dotGrid
 
 enum class Screen { HOME, REMOTE, TRACKPAD, SETTINGS, PAIR, DIAGNOSTICS, HID_LAB }
 
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
             fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) else finish() }
             BackHandler { back() }
 
-            Box(Modifier.fillMaxSize().background(Palette.Bg)) {
+            Box(Modifier.fillMaxSize().background(Palette.Bg).then(if (top != Screen.TRACKPAD) Modifier.dotGrid() else Modifier)) {
                 when (top) {
                     Screen.HOME -> HomeScreen(links, { go(Screen.REMOTE) }, { go(Screen.TRACKPAD) }, { go(Screen.SETTINGS) }, { go(Screen.PAIR) })
                     Screen.REMOTE -> RemoteScreen(links, ::back)

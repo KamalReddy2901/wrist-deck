@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-11-30
+
+Design pass to match the shared Nothing-style system. No behaviour or protocol changes.
+
+- Watch: dot-grid background, Doto / Space Mono / Space Grotesk fonts, Glyph dot-ring status, white pill primaries, inverting remote keys, pill switches, dotted edge ring while dragging, crimson red only for attention.
+- Mac menu: same fonts, dot grid, Glyph status ring, pill buttons and switches, Doto pairing code and latency figures. Fonts bundled in the app (`Contents/Resources/Fonts`).
+
 ## 0.3.0 — 2026-11-30
 
 First build. Not yet run on the physical watch or Mac.

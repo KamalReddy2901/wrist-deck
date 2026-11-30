@@ -102,15 +102,15 @@ fun RemoteScreen(links: LinkController, onExit: () -> Unit) {
             Spacer(Modifier.height(8 * u))
             Row(horizontalArrangement = Arrangement.spacedBy(8 * u)) {
                 val shape = RoundedCornerShape(28 * u)
-                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.SurfacePressed, onPress = { send(Proto.KEY_LEFT) }) { p ->
-                    Chevron(left = true, color = if (p) Palette.Accent else Palette.Text, size = 44 * u)
+                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, border = Palette.Line, onPress = { send(Proto.KEY_LEFT) }) { p ->
+                    Chevron(left = true, color = if (p) Color.Black else Palette.Text, size = 44 * u)
                 }
-                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.SurfacePressed, onPress = { send(Proto.KEY_RIGHT) }) { p ->
-                    Chevron(left = false, color = if (p) Palette.Accent else Palette.Text, size = 44 * u)
+                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, border = Palette.Line, onPress = { send(Proto.KEY_RIGHT) }) { p ->
+                    Chevron(left = false, color = if (p) Color.Black else Palette.Text, size = 44 * u)
                 }
             }
             Spacer(Modifier.height(8 * u))
-            PressButton(Modifier.width(140 * u).height(50 * u), RoundedCornerShape(50), Palette.Accent, Palette.AccentPressed, onPress = { send(Proto.KEY_SPACE) }) {
+            PressButton(Modifier.width(140 * u).height(50 * u), RoundedCornerShape(50), Palette.Text, Palette.PillPressed, onPress = { send(Proto.KEY_SPACE) }) {
                 PlayPauseGlyph(Color.Black, 26 * u)
             }
             Spacer(Modifier.height(14 * u))
@@ -172,24 +172,7 @@ fun TrackpadScreen(links: LinkController, onExit: () -> Unit) {
                 true
             }
             .focusRequester(focus).focusable()
-            .drawWithCache {
-                val step = 14.dp.toPx()
-                val r = 1.1.dp.toPx()
-                val pts = ArrayList<Offset>()
-                val cx = size.width / 2; val cy = size.height / 2
-                val rad = minOf(cx, cy) - step
-                var y = cy % step
-                while (y < size.height) {
-                    var x = cx % step
-                    while (x < size.width) {
-                        val dx = x - cx; val dy = y - cy
-                        if (dx * dx + dy * dy < rad * rad) pts += Offset(x, y)
-                        x += step
-                    }
-                    y += step
-                }
-                onDrawBehind { pts.forEach { drawCircle(Palette.Dot, r, it) } }
-            }
+            .dotGrid(14.dp)
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     val list = ArrayList<TrackpadGestures.Pointer>(3)
@@ -234,10 +217,6 @@ fun TrackpadScreen(links: LinkController, onExit: () -> Unit) {
             },
     ) {
         StatusChip(status, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
-        if (dragging) {
-            Canvas(Modifier.fillMaxSize().padding(3.dp)) {
-                drawCircle(Palette.Accent, radius = size.minDimension / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-            }
-        }
+        if (dragging) EdgeGlyphRing()
     }
 }

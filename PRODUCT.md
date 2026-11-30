@@ -26,7 +26,7 @@ Out of scope unless requested: media dashboards, app launchers, AI, automation, 
 | One finger moves | Cursor moves (velocity-based acceleration, fractions kept) |
 | Tap | Left click, sent on lift without waiting |
 | Tap, tap | Double click (triple works too) |
-| Tap, then touch and move (or hold ~0.2 s) | Drag until lift (orange ring shows while dragging) |
+| Tap, then touch and move (or hold ~0.2 s) | Drag until lift (a dotted Glyph ring circles the screen while dragging) |
 | Press and hold still 0.5 s | Right click |
 | Two-finger tap | Right click |
 | Two fingers move | Scroll (natural direction; reversible) |
@@ -36,5 +36,15 @@ Lifting and re-placing the finger never moves the cursor. Any cancelled touch re
 
 ## Design
 
-Near-black OLED background, white monospace uppercase labels, a single orange accent (#FF5A1F),
-large rounded tactile controls, dot-grid trackpad texture, no gradients or animations.
+Nothing-style system shared with Kamal's other wrist apps:
+
+- True black with a faint dot grid; no gradients, shadows or decorative animation.
+- **Doto** (dot-matrix) for numbers and short titles: pairing code, latency figures, screen titles.
+- **Space Mono** for small uppercase labels and buttons; **Space Grotesk** for body text.
+- White pill primary buttons (black text); outlined dark secondary buttons; remote keys invert to white while pressed.
+- Pill switches with a sliding dot for on/off settings.
+- Glyph-style dot rings for status: all dots lit = ready, alternate dim dots = connecting, red centre = needs attention.
+- One colour, Nothing crimson (#D71921), used only for attention (offline, errors, Accessibility missing, input off).
+- Subtle haptics. Visual work never sits on the input path: fonts and grids are drawn once and cached.
+
+Fonts are bundled under the SIL Open Font License (docs/OFL-*.txt).

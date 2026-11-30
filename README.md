@@ -58,8 +58,8 @@ From then on the watch reconnects by itself whenever the app is open.
 
 ## Use
 
-- Home: **REMOTE** or **TRACKPAD**. The dot at the top is the link: orange = ready, white = connected
-  with a warning (Accessibility off / input off on Mac), grey = connecting, hollow = offline.
+- Home: **REMOTE** or **TRACKPAD**. The dot ring at the top is the link: all dots lit = ready, alternate dim
+  dots = connecting, red centre = needs attention (offline, Accessibility off or input off on the Mac).
 - Leave a control screen with the watch's **Back** key, or long-press the status label at the top.
   Swipe-to-close is disabled so trackpad strokes can't close the app mid-presentation.
 - Remote buttons fire on touch-down. *Keep screen on* is on by default while the remote is open.
