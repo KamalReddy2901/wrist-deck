@@ -146,100 +146,102 @@ struct MenuContent: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             header
             if let p = model.pending { pairingPrompt(p) }
             else if model.pairingUntil != nil { pairingWaiting }
             controls
-            rule
             watchesList
-            rule
             diagnostics
-            rule
             footer
         }
         .padding(16)
         .frame(width: 310)
-        .background(ZStack { Theme.bg; DotGrid() })
+        .background(Theme.bg)
         .environment(\.colorScheme, .dark)
     }
 
-    private var rule: some View { Rectangle().fill(Theme.line).frame(height: 1) }
-
     private var header: some View {
         HStack(spacing: 10) {
-            GlyphRing(glyph: glyph, size: 18)
+            StatusDot(glyph: glyph, size: 8)
             VStack(alignment: .leading, spacing: 2) {
-                Text("WRIST DECK").font(Theme.doto(20)).foregroundStyle(Theme.text)
-                MonoLabel(model.watchName.map { "Connected · \($0)" } ?? (model.listening ? "Waiting for watch" : "Starting"),
-                          color: model.watchName != nil ? Theme.text : Theme.dim)
+                TitleText("Wrist Deck")
+                Text(model.watchName.map { "Connected to \($0)" } ?? (model.listening ? "Waiting for watch" : "Starting"))
+                    .font(Theme.body(12)).foregroundStyle(model.watchName != nil ? Theme.text : Theme.dim)
             }
             Spacer()
         }
     }
 
+    // The pairing code is the one Doto hero numeral while it is on screen.
     private func pairingPrompt(_ p: PendingPairing) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            MonoLabel("Pair \(p.watchName)?", color: Theme.text)
+            Kicker("Pairing code")
             Text(p.code.prefix(3) + " " + p.code.suffix(3))
                 .font(Theme.doto(40)).foregroundStyle(Theme.text)
-            Text("Allow only if the watch shows the same code.").font(Theme.body(11)).foregroundStyle(Theme.dim)
+            Text("Allow \(p.watchName) only if the watch shows the same code.")
+                .font(Theme.body(12)).foregroundStyle(Theme.dim)
             HStack {
                 Button("Deny") { model.decide(false) }.buttonStyle(PillButtonStyle())
                 Spacer()
                 Button("Allow") { model.decide(true) }.buttonStyle(PillButtonStyle(primary: true)).keyboardShortcut(.defaultAction)
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.surface))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
+        .card()
     }
 
     private var pairingWaiting: some View {
-        HStack(spacing: 8) {
-            GlyphRing(glyph: .busy, size: 12)
-            Text("On the watch: Settings → Mac → pick this Mac").font(Theme.body(11)).foregroundStyle(Theme.text)
-            Spacer()
+        HStack(spacing: 10) {
+            StatusDot(glyph: .busy, size: 8)
+            Text("On the watch, open Settings, then Mac, and pick this Mac.")
+                .font(Theme.body(12)).foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
             Button("Cancel") { model.cancelPairing() }.buttonStyle(PillButtonStyle())
         }
+        .card()
     }
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle(isOn: $model.inputEnabled) { MonoLabel("Remote input", color: model.inputEnabled ? Theme.text : Theme.red) }
-                .toggleStyle(PillToggleStyle())
+            Toggle(isOn: $model.inputEnabled) {
+                Text(model.inputEnabled ? "Remote input" : "Remote input is off")
+                    .font(Theme.body(13, weight: .medium)).foregroundStyle(model.inputEnabled ? Theme.text : Theme.red)
+            }
+            .toggleStyle(PillToggleStyle())
             HStack(spacing: 8) {
                 if model.accessibility {
-                    MonoLabel("Accessibility allowed")
+                    Text("Accessibility allowed").font(Theme.body(12)).foregroundStyle(Theme.dim)
                 } else {
-                    Circle().fill(Theme.red).frame(width: 6, height: 6)
-                    MonoLabel("Accessibility needed", color: Theme.red)
+                    Text("Accessibility needed").font(Theme.body(13, weight: .medium)).foregroundStyle(Theme.red)
                     Spacer()
-                    Button("Open") {
+                    Button("Open settings") {
                         Injector.promptForTrust()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     }.buttonStyle(PillButtonStyle(primary: true))
                 }
             }
-            if let name = model.lastPaired { MonoLabel("Paired \(name)", color: Theme.text) }
+            if let name = model.lastPaired {
+                Text("Paired with \(name)").font(Theme.body(12)).foregroundStyle(Theme.text)
+            }
         }
     }
 
     private var watchesList: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                MonoLabel("Paired watches")
+                Kicker("Paired watches")
                 Spacer()
                 Button("Pair new watch") { model.openPairing() }
                     .buttonStyle(PillButtonStyle(primary: true))
                     .disabled(model.pairingUntil != nil || model.pending != nil)
             }
             if model.watches.isEmpty {
-                Text("None yet").font(Theme.body(11)).foregroundStyle(Theme.dim)
+                Text("None yet").font(Theme.body(12)).foregroundStyle(Theme.dim)
             }
             ForEach(model.watches, id: \.id) { w in
                 HStack {
-                    Text(w.name).font(Theme.body(12, medium: true)).foregroundStyle(Theme.text)
+                    Text(w.name).font(Theme.body(13, weight: .medium)).foregroundStyle(Theme.text)
                     Spacer()
                     Button("Remove") { model.revoke(w) }.buttonStyle(PillButtonStyle())
                 }
@@ -247,32 +249,35 @@ struct MenuContent: View {
         }
     }
 
-    private var diagnostics: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            MonoLabel("Receive → event posted")
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(String(format: "%.2f", model.injectP50)).font(Theme.doto(26)).foregroundStyle(Theme.text)
-                    MonoLabel("p50 ms", size: 9)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(String(format: "%.2f", model.injectP95)).font(Theme.doto(26)).foregroundStyle(Theme.text)
-                    MonoLabel("p95 ms", size: 9)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("\(model.injectCount)").font(Theme.doto(26)).foregroundStyle(Theme.text)
-                    MonoLabel("events", size: 9)
-                }
-            }
-            MonoLabel("Port \(model.port.map { "\($0)" } ?? "–") · round trip shown on watch", size: 9)
+    private func stat(_ value: String, _ unit: String, hero: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(hero ? Theme.doto(30) : Theme.mono(20)).foregroundStyle(Theme.text)
+            Kicker(unit, size: 9)
         }
+    }
+
+    // p50 is the hero numeral unless the pairing code already holds that role.
+    private var diagnostics: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Kicker("Receive to event posted")
+            HStack(alignment: .lastTextBaseline, spacing: 18) {
+                stat(String(format: "%.2f", model.injectP50), "p50 ms", hero: model.pending == nil)
+                stat(String(format: "%.2f", model.injectP95), "p95 ms")
+                stat("\(model.injectCount)", "events")
+            }
+            Text("Port \(model.port.map { "\($0)" } ?? "–"). Round trip is shown on the watch.")
+                .font(Theme.body(11)).foregroundStyle(Theme.dim)
+        }
+        .card()
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Toggle(isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) })) { MonoLabel("Login") }
-                .toggleStyle(PillToggleStyle())
-                .frame(width: 92)
+            Toggle(isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) })) {
+                Text("Open at login").font(Theme.body(12)).foregroundStyle(Theme.dim)
+            }
+            .toggleStyle(PillToggleStyle())
+            .frame(width: 136)
             Spacer()
             if model.watchName != nil {
                 Button("Disconnect") { model.server.disconnectAll() }.buttonStyle(PillButtonStyle())

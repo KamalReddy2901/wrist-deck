@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -65,15 +66,12 @@ fun HomeScreen(links: LinkController, onRemote: () -> Unit, onTrackpad: () -> Un
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             StatusChip(status)
-            Spacer(Modifier.height(10.dp))
-            MenuButton("Remote", 158.dp, 56.dp, accent = true) { if (needsPair) onPair() else onRemote() }
-            Spacer(Modifier.height(8.dp))
-            MenuButton("Trackpad", 158.dp, 56.dp) { if (needsPair) onPair() else onTrackpad() }
-            Spacer(Modifier.height(10.dp))
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp)
-                    .pointerInput(Unit) { detectTapGestures(onTap = { if (needsPair) onPair() else onSettings() }) },
-            ) { Label(if (needsPair) "Pair Mac" else "Settings", color = Palette.Dim, size = 10.sp) }
+            Spacer(Modifier.height(6.dp))
+            MenuButton("Remote", height = 48.dp, accent = true) { if (needsPair) onPair() else onRemote() }
+            Spacer(Modifier.height(6.dp))
+            MenuButton("Trackpad", height = 48.dp) { if (needsPair) onPair() else onTrackpad() }
+            Spacer(Modifier.height(4.dp))
+            MoreButton(if (needsPair) "Pair Mac" else "Settings") { if (needsPair) onPair() else onSettings() }
         }
     }
 }
@@ -84,7 +82,7 @@ private fun ListScreen(content: ScalingLazyListScope.() -> Unit) {
     ScalingLazyColumn(
         Modifier.fillMaxSize(),
         state = state,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
     )
@@ -101,8 +99,8 @@ fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () 
     fun step(v: Float, d: Float, lo: Float, hi: Float) = (Math.round((v + d) * 100) / 100f).coerceIn(lo, hi)
 
     ListScreen {
-        item { Digits("SETUP", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
-        item { SettingRow("Mac", if (paired) links.pairing.load()?.macName ?: "Paired" else "Not paired · tap to pair", onClick = onPair) }
+        item { Title("Settings", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+        item { SettingRow("Mac", if (paired) links.pairing.load()?.macName ?: "Paired" else "Tap to pair", onClick = onPair) }
         item {
             SettingRow("Connection", if (prefs.transport == TransportMode.MAC_APP) "Mac app · Wi-Fi" else "Bluetooth · beta", onClick = {
                 s.update { it.copy(transport = if (it.transport == TransportMode.MAC_APP) TransportMode.BLUETOOTH_HID else TransportMode.MAC_APP) }
@@ -123,7 +121,7 @@ fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () 
             else SettingRow("Link", "Reconnect", onClick = { links.restart() })
         }
         if (paired) item { SettingRow("Forget Mac", "Unpair", attention = true, onClick = { links.forget() }) }
-        item { Body("Wrist Deck 0.4.0", size = 10.sp, modifier = Modifier.padding(bottom = 24.dp)) }
+        item { Label("Wrist Deck 0.5.0", modifier = Modifier.padding(top = 8.dp, bottom = 28.dp)) }
     }
 }
 
@@ -172,23 +170,23 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
     when (phase) {
         "code", "done" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label(if (phase == "done") "Paired" else "Code", color = Palette.Dim, size = 10.sp)
+                Label(if (phase == "done") "Paired" else "Pairing code")
                 Spacer(Modifier.height(6.dp))
-                Digits(if (code.length == 6) code.substring(0, 3) + " " + code.substring(3) else "···", size = 36.sp)
+                Digits(if (code.length == 6) code.substring(0, 3) + " " + code.substring(3) else "···", size = 40.sp)
                 Spacer(Modifier.height(8.dp))
-                Body(if (phase == "done") "Ready" else "Check it matches on your Mac, then click Allow", modifier = Modifier.width(170.dp))
+                Body(if (phase == "done") "Ready" else "Check it matches on your Mac, then click Allow", modifier = Modifier.fillMaxWidth(0.8f))
             }
         }
         "error" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Body(error, color = Palette.Red, modifier = Modifier.width(170.dp))
+                Body(error, color = Palette.Red, modifier = Modifier.fillMaxWidth(0.8f))
                 Spacer(Modifier.height(10.dp))
-                MenuButton("Try again", 130.dp, 44.dp) { phase = "search" }
+                MenuButton("Try again") { phase = "search" }
             }
         }
         "manual" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("Mac IP address", color = Palette.Dim, size = 10.sp)
+                Label("Mac IP address")
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     manual, { manual = it.filter { c -> c.isDigit() || c == '.' || c == ':' } },
@@ -196,10 +194,10 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
                     cursorBrush = SolidColor(Palette.Text),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                     singleLine = true,
-                    modifier = Modifier.width(170.dp).clip(RoundedCornerShape(20.dp)).background(Palette.Surface).padding(10.dp),
+                    modifier = Modifier.fillMaxWidth(0.8f).clip(RoundedCornerShape(16.dp)).background(Palette.Surface).padding(14.dp),
                 )
                 Spacer(Modifier.height(8.dp))
-                MenuButton("Pair", 120.dp, 44.dp, accent = true) {
+                MenuButton("Pair", accent = true) {
                     val parts = manual.split(':')
                     val port = parts.getOrNull(1)?.toIntOrNull() ?: Proto.DEFAULT_PORT
                     pairWith(InetSocketAddress(parts[0], port))
@@ -207,8 +205,8 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
             }
         }
         else -> ListScreen {
-            item { Digits("PAIR", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
-            item { Body(if (!hasWifi) "Turning on Wi-Fi…" else if (found.isEmpty()) "Looking for Macs. On the Mac, open Wrist Deck → Pair New Watch" else "Choose your Mac", modifier = Modifier.width(170.dp)) }
+            item { Title("Pair Mac", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+            item { Body(if (!hasWifi) "Turning on Wi-Fi…" else if (found.isEmpty()) "Looking for Macs. On the Mac, open Wrist Deck → Pair New Watch" else "Choose your Mac", modifier = Modifier.fillMaxWidth(0.8f)) }
             found.forEach { m: FoundMac -> item { SettingRow(m.address.address?.hostAddress ?: "", m.name, onClick = { pairWith(m.address) }) } }
             item { SettingRow("No Mac listed?", "Enter IP address", onClick = { phase = "manual" }) }
             item { Spacer(Modifier.height(20.dp)) }
@@ -224,14 +222,13 @@ fun DiagnosticsScreen(links: LinkController) {
     val status by links.status.collectAsState()
     @Suppress("UNUSED_EXPRESSION") tick
     ListScreen {
-        item { Digits("DIAG", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
-        item { Body(if (links.transport === links.tcp) "Wi-Fi link to Mac app" else "Bluetooth HID", color = Palette.Text) }
-        item { Body(statusText(status)) }
+        item { Title("Diagnostics", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+        item { StatusChip(status) }
         item {
             val r = d.rtt.summary()
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Digits(if (r.count == 0L) "--" else "%.1f".format(r.p50 / 1000.0), size = 34.sp)
-                Label("ms round trip · p50", color = Palette.Dim, size = 9.sp)
+                Digits(if (r.count == 0L) "--" else "%.1f".format(r.p50 / 1000.0), size = 44.sp)
+                Label("ms · round trip p50", size = 10.sp)
             }
         }
         item { Stat("Round trip (network)", d.rtt.summary().toString()) }
@@ -241,19 +238,19 @@ fun DiagnosticsScreen(links: LinkController) {
         item { Stat("Reconnect time", d.reconnect.summary().toString()) }
         item { Stat("Connects / drops", "${d.connects} / ${d.disconnects}") }
         item {
-            Body("RTT is network only. End-to-end (touch to pixels) needs a slow-motion camera; see TESTING.md", size = 10.sp, modifier = Modifier.width(170.dp))
+            Body("RTT is network only. End-to-end (touch to pixels) needs a slow-motion camera; see TESTING.md", size = 10.sp, modifier = Modifier.fillMaxWidth(0.8f))
         }
-        item { MenuButton("Ping ×100", 140.dp, 42.dp, accent = true) { links.tcp.pingBurst(100) } }
-        item { MenuButton("Reset", 140.dp, 42.dp) { d.resetLatency() } }
+        item { MenuButton("Ping ×100", accent = true) { links.tcp.pingBurst(100) } }
+        item { MenuButton("Reset") { d.resetLatency() } }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
 @Composable
 private fun Stat(label: String, value: String) {
-    Column(Modifier.width(180.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Label(label, color = Palette.Dim, size = 9.sp)
-        Body(value, color = Palette.Text, size = 11.sp)
+    Column(Modifier.fillMaxWidth(0.85f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Label(label, size = 10.sp)
+        Value(value, size = 12.sp)
     }
 }
 
@@ -274,29 +271,29 @@ fun HidLabScreen(links: LinkController) {
     LaunchedEffect(Unit) { while (true) { hidStatus = hid.status; delay(300) } }
 
     ListScreen {
-        item { Digits("HID LAB", size = 20.sp, modifier = Modifier.padding(top = 18.dp)) }
-        item { Body("Tests whether this watch can be a Bluetooth keyboard and mouse for the Mac, with no Mac app.", modifier = Modifier.width(170.dp), size = 10.sp) }
-        item { Body(statusText(hidStatus), color = Palette.Text) }
+        item { Title("Bluetooth HID lab", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+        item { Body("Tests whether this watch can be a Bluetooth keyboard and mouse for the Mac, with no Mac app.", modifier = Modifier.fillMaxWidth(0.8f), size = 10.sp) }
+        item { StatusChip(hidStatus) }
         item {
-            MenuButton("1 · Start", 150.dp, 42.dp, accent = true) {
+            MenuButton("1 · Start", accent = true) {
                 perms.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE))
             }
         }
         item {
-            MenuButton("2 · Discoverable", 150.dp, 42.dp) {
+            MenuButton("2 · Discoverable") {
                 runCatching {
                     context.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120))
                 }
             }
         }
-        item { Body("3 · On the Mac: System Settings → Bluetooth → connect the watch", size = 10.sp, modifier = Modifier.width(170.dp)) }
+        item { Body("3 · On the Mac: System Settings → Bluetooth → connect the watch", size = 10.sp, modifier = Modifier.fillMaxWidth(0.8f)) }
         bonded.forEach { dev ->
             item { SettingRow("Paired device", runCatching { dev.name }.getOrNull() ?: dev.address, onClick = { hid.connectTo(dev) }) }
         }
-        item { MenuButton("Send →", 150.dp, 42.dp) { if (hid.keyTap(Proto.KEY_RIGHT)) links.haptics.press() else links.haptics.fail() } }
-        item { MenuButton("Send space", 150.dp, 42.dp) { if (hid.keyTap(Proto.KEY_SPACE)) links.haptics.press() else links.haptics.fail() } }
+        item { MenuButton("Send →") { if (hid.keyTap(Proto.KEY_RIGHT)) links.haptics.press() else links.haptics.fail() } }
+        item { MenuButton("Send space") { if (hid.keyTap(Proto.KEY_SPACE)) links.haptics.press() else links.haptics.fail() } }
         item {
-            MenuButton("Move circle", 150.dp, 42.dp) {
+            MenuButton("Move circle") {
                 scope.launch {
                     repeat(120) { i ->
                         val a = i / 120.0 * 2 * Math.PI
@@ -306,14 +303,14 @@ fun HidLabScreen(links: LinkController) {
                 }
             }
         }
-        item { Body("Send report time: " + hid.diagnostics.dispatch.summary(), size = 10.sp, modifier = Modifier.width(170.dp)) }
+        item { Body("Send report time: " + hid.diagnostics.dispatch.summary(), size = 10.sp, modifier = Modifier.fillMaxWidth(0.8f)) }
         item {
-            MenuButton("Use for Remote", 150.dp, 42.dp) {
+            MenuButton("Use for Remote") {
                 links.settings.update { it.copy(transport = TransportMode.BLUETOOTH_HID) }
                 links.restart()
             }
         }
-        log.reversed().forEach { line -> item { Body(line, size = 9.sp, modifier = Modifier.width(180.dp)) } }
+        log.reversed().forEach { line -> item { Body(line, size = 9.sp, modifier = Modifier.fillMaxWidth(0.85f)) } }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }

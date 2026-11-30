@@ -4,8 +4,9 @@
 
 | Suite | Command | Last result |
 |---|---|---|
-| Kotlin core | `cd android && ./gradlew :core:test` | 28/28 pass (2026-11-30, cloud) |
-| Watch lint + build | `cd android && ./gradlew :wear:lintDebug :wear:assembleRelease` | 0 errors, APK 2.1 MB (2026-11-30) |
+| Kotlin core | `cd android && ./gradlew :core:test` | 28/28 pass (2026-11-30, cloud, 0.5.0) |
+| Watch lint + build | `cd android && ./gradlew :wear:lintDebug :wear:assembleRelease` | 0 errors, APK 2.3 MB (2026-11-30, 0.5.0) |
+| Watch screenshots | `cd android && ./gradlew :wear:testDebugUnitTest` (PNGs in `wear/build/screenshots`) | Home, Remote, Settings at 192 dp; Home, Remote, Trackpad, Settings at 227 dp render and fit (2026-11-30) |
 | Swift core | `cd mac && swift test` | Not yet run: needs the Mac (no Swift toolchain in the cloud build box) |
 
 Kotlin coverage: X25519 (RFC 7748) and HKDF (RFC 5869) vectors; cross-platform protocol vectors

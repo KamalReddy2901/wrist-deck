@@ -49,7 +49,7 @@ run step 4 within a few seconds. If install says signatures don't match, `adb un
 
 ## Pair
 
-1. Mac: menu-bar icon → **Pair New Watch…** (pairing stays open for 2 minutes).
+1. Mac: menu-bar icon → **Pair new watch** (pairing stays open for 2 minutes).
 2. Watch: open Wrist Deck → tap **Remote** (or Settings → Mac). Your Mac appears; tap it.
    If it doesn't, choose *Enter IP address* (Mac: System Settings → Wi-Fi → Details → IP address).
 3. Both screens show the same 6-digit code. Click **Allow** on the Mac.
@@ -58,8 +58,9 @@ From then on the watch reconnects by itself whenever the app is open.
 
 ## Use
 
-- Home: **REMOTE** or **TRACKPAD**. The dot ring at the top is the link: all dots lit = ready, alternate dim
-  dots = connecting, red centre = needs attention (offline, Accessibility off or input off on the Mac).
+- Home: **Remote** or **Trackpad**; the three-dot button below opens Settings. The dot at the top is the
+  link: solid white = ready, breathing = connecting, red = needs attention (offline, Accessibility off or
+  input off on the Mac).
 - Leave a control screen with the watch's **Back** key, or long-press the status label at the top.
   Swipe-to-close is disabled so trackpad strokes can't close the app mid-presentation.
 - Remote buttons fire on touch-down. *Keep screen on* is on by default while the remote is open.

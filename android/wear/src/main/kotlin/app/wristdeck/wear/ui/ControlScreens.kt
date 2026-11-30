@@ -102,15 +102,15 @@ fun RemoteScreen(links: LinkController, onExit: () -> Unit) {
             Spacer(Modifier.height(8 * u))
             Row(horizontalArrangement = Arrangement.spacedBy(8 * u)) {
                 val shape = RoundedCornerShape(28 * u)
-                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, border = Palette.Line, onPress = { send(Proto.KEY_LEFT) }) { p ->
+                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, onPress = { send(Proto.KEY_LEFT) }) { p ->
                     Chevron(left = true, color = if (p) Color.Black else Palette.Text, size = 44 * u)
                 }
-                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, border = Palette.Line, onPress = { send(Proto.KEY_RIGHT) }) { p ->
+                PressButton(Modifier.width(86 * u).height(96 * u), shape, Palette.Surface, Palette.Text, onPress = { send(Proto.KEY_RIGHT) }) { p ->
                     Chevron(left = false, color = if (p) Color.Black else Palette.Text, size = 44 * u)
                 }
             }
             Spacer(Modifier.height(8 * u))
-            PressButton(Modifier.width(140 * u).height(50 * u), RoundedCornerShape(50), Palette.Text, Palette.PillPressed, onPress = { send(Proto.KEY_SPACE) }) {
+            PressButton(Modifier.width(140 * u).height(maxOf(54 * u, 48.dp)), RoundedCornerShape(50), Palette.Text, Palette.InvertPressed, onPress = { send(Proto.KEY_SPACE) }) {
                 PlayPauseGlyph(Color.Black, 26 * u)
             }
             Spacer(Modifier.height(14 * u))
@@ -150,10 +150,12 @@ fun TrackpadScreen(links: LinkController, onExit: () -> Unit) {
             override fun buttonUp(button: Int, clicks: Int) { links.transport.buttonUp(button, clicks) }
             override fun feedback(kind: GestureSink.Feedback) {
                 when (kind) {
-                    GestureSink.Feedback.CLICK -> links.haptics.tick()
+                    // Haptics only where the outcome isn't obvious from the screen: right click
+                    // (long press) and the start of a drag. Plain taps stay silent.
+                    GestureSink.Feedback.CLICK -> {}
                     GestureSink.Feedback.RIGHT_CLICK -> links.haptics.strong()
                     GestureSink.Feedback.DRAG_START -> { dragging = true; links.haptics.press() }
-                    GestureSink.Feedback.DRAG_END -> { dragging = false; links.haptics.tick() }
+                    GestureSink.Feedback.DRAG_END -> dragging = false
                 }
             }
         })
@@ -172,7 +174,6 @@ fun TrackpadScreen(links: LinkController, onExit: () -> Unit) {
                 true
             }
             .focusRequester(focus).focusable()
-            .dotGrid(14.dp)
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     val list = ArrayList<TrackpadGestures.Pointer>(3)
@@ -217,6 +218,6 @@ fun TrackpadScreen(links: LinkController, onExit: () -> Unit) {
             },
     ) {
         StatusChip(status, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
-        if (dragging) EdgeGlyphRing()
+        BezelRing(lit = dragging)
     }
 }

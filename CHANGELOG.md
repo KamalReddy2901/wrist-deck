@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 — 2026-11-30
+
+Nothing OS 5.0 pass, shared with Kamal's other wrist apps. No behaviour, protocol or input-path changes.
+
+- Fonts: Geist (titles, body) and Geist Mono (numbers) replace Space Grotesk and Space Mono; Doto is kept
+  for one hero numeral per screen. All OFL.
+- Watch: #1B1B1B surfaces with hairlines on pure black, dot-grid background removed, single status dot
+  (white / breathing / red), sentence-case buttons, Settings behind a three-dot button so Home fits 192 dp,
+  setting cards stack their label above the steppers, 48-dot Glyph bezel ring on the trackpad (lit while
+  dragging), 100 ms cubic-bezier(0.2, 0, 0, 1) motion, no haptic on plain trackpad taps.
+- Mac menu: same tokens, cards instead of divider lines, breathing status dot while waiting, Doto only for
+  the pairing code or inject p50, red only for Accessibility missing and Remote input off.
+- Tests: Robolectric screenshot test renders Home, Remote, Trackpad and Settings on round 192 dp and 227 dp.
+
 ## 0.4.0 — 2026-11-30
 
 Design pass to match the shared Nothing-style system. No behaviour or protocol changes.

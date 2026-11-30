@@ -11,8 +11,8 @@ android {
         applicationId = "app.wristdeck"
         minSdk = 33 // X25519 in the platform crypto provider; Galaxy Watch 7 ships Wear OS 5 (API 34)
         targetSdk = 36 // stay on the Wear OS 6 behaviour set until tested on 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
     }
 
     buildTypes {
@@ -28,6 +28,7 @@ android {
     }
     buildFeatures { compose = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
 dependencies {
@@ -40,4 +41,11 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.wear.compose.foundation)
+
+    // Screenshot tests of the UI at 192 dp and 240 dp (Robolectric native graphics, JVM only).
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

@@ -36,15 +36,26 @@ Lifting and re-placing the finger never moves the cursor. Any cancelled touch re
 
 ## Design
 
-Nothing-style system shared with Kamal's other wrist apps:
+Nothing OS 5.0 system shared with Kamal's other wrist apps (tokens in `ui/Components.kt` and
+`mac/Sources/WristDeck/Theme.swift`):
 
-- True black with a faint dot grid; no gradients, shadows or decorative animation.
-- **Doto** (dot-matrix) for numbers and short titles: pairing code, latency figures, screen titles.
-- **Space Mono** for small uppercase labels and buttons; **Space Grotesk** for body text.
-- White pill primary buttons (black text); outlined dark secondary buttons; remote keys invert to white while pressed.
-- Pill switches with a sliding dot for on/off settings.
-- Glyph-style dot rings for status: all dots lit = ready, alternate dim dots = connecting, red centre = needs attention.
-- One colour, Nothing crimson (#D71921), used only for attention (offline, errors, Accessibility missing, input off).
-- Subtle haptics. Visual work never sits on the input path: fonts and grids are drawn once and cached.
+- Pure black (#000000) with #1B1B1B surfaces and a 12 % white hairline. No shadows, gradients, blur or
+  dot textures; whitespace separates groups instead of dividers.
+- Text is white at 100 % (primary), 50 % (secondary) and 18 % (disabled).
+- **Geist** for titles and body (titles 600, sentence case). **Geist Mono** for numbers and values.
+  **Doto** only for the one hero numeral on a screen: the pairing code, or round-trip p50 on Diagnostics
+  (on the Mac, inject p50 unless the pairing code is showing).
+- Uppercase only for small kickers: Geist 500, +0.10 em, 50 % white.
+- Active and pressed states invert: white fill, black content. Primary buttons are white pills; secondary
+  are #1B1B1B pills; Settings sits behind a hairline three-dot circle on Home. Primaries are never red.
+- One red, #D71921, used 0–2 times per screen and only for needs-attention states: offline, Accessibility
+  missing, Remote input off, Forget Mac.
+- Dots encode status only. Status dot: solid white = ready, breathing white = connecting, red = attention.
+  On the trackpad a 48-dot Glyph ring sits at the bezel, unlit at 14 % and fully lit while a drag is held.
+- Motion is 100 / 200 / 300 ms on cubic-bezier(0.2, 0, 0, 1), never bouncy, always interruptible.
+- Touch targets are at least 48 dp; layouts are checked on 192 dp and 227 dp round screens.
+- Haptics only where the outcome isn't visible: key sent or failed, right click, start of a drag.
+- Visual work never sits on the input path: the ring and glyphs are drawn once and cached, and remote keys
+  fire on touch-down before any animation.
 
 Fonts are bundled under the SIL Open Font License (docs/OFL-*.txt).
