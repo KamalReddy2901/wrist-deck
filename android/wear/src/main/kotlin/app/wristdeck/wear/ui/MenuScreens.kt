@@ -1,5 +1,6 @@
 package app.wristdeck.wear.ui
 
+import app.wristdeck.design.*
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
@@ -50,9 +51,9 @@ import app.wristdeck.core.HandshakeRejected
 import app.wristdeck.core.LinkState
 import app.wristdeck.core.Proto
 import app.wristdeck.core.TcpTransport
-import app.wristdeck.wear.FoundMac
-import app.wristdeck.wear.LinkController
-import app.wristdeck.wear.TransportMode
+import app.wristdeck.link.FoundMac
+import app.wristdeck.link.LinkController
+import app.wristdeck.link.TransportMode
 import java.net.InetSocketAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -121,7 +122,7 @@ fun SettingsScreen(links: LinkController, onPair: () -> Unit, onDiagnostics: () 
             else SettingRow("Link", "Reconnect", onClick = { links.restart() })
         }
         if (paired) item { SettingRow("Forget Mac", "Unpair", attention = true, onClick = { links.forget() }) }
-        item { Label("Wrist Deck 0.5.0", modifier = Modifier.padding(top = 8.dp, bottom = 28.dp)) }
+        item { Label("Wrist Deck 0.6.0", modifier = Modifier.padding(top = 8.dp, bottom = 28.dp)) }
     }
 }
 
@@ -158,7 +159,7 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
                 delay(900)
                 onDone()
             } catch (e: HandshakeRejected) {
-                error = if (e.code == Proto.ERR_NOT_PAIRING) "On the Mac, choose Pair New Watch first" else "Mac declined"
+                error = if (e.code == Proto.ERR_NOT_PAIRING) "On the Mac, click Pair new device first" else "Mac declined"
                 phase = "error"; links.haptics.fail()
             } catch (e: Exception) {
                 error = "Couldn't reach the Mac. Same Wi-Fi?"
@@ -206,7 +207,7 @@ fun PairScreen(links: LinkController, onDone: () -> Unit) {
         }
         else -> ListScreen {
             item { Title("Pair Mac", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
-            item { Body(if (!hasWifi) "Turning on Wi-Fi…" else if (found.isEmpty()) "Looking for Macs. On the Mac, open Wrist Deck → Pair New Watch" else "Choose your Mac", modifier = Modifier.fillMaxWidth(0.8f)) }
+            item { Body(if (!hasWifi) "Turning on Wi-Fi…" else if (found.isEmpty()) "Looking for Macs. On the Mac, open Wrist Deck → Pair new device" else "Choose your Mac", modifier = Modifier.fillMaxWidth(0.8f)) }
             found.forEach { m: FoundMac -> item { SettingRow(m.address.address?.hostAddress ?: "", m.name, onClick = { pairWith(m.address) }) } }
             item { SettingRow("No Mac listed?", "Enter IP address", onClick = { phase = "manual" }) }
             item { Spacer(Modifier.height(20.dp)) }

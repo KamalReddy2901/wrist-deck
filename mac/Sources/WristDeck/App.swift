@@ -166,7 +166,7 @@ struct MenuContent: View {
             StatusDot(glyph: glyph, size: 8)
             VStack(alignment: .leading, spacing: 2) {
                 TitleText("Wrist Deck")
-                Text(model.watchName.map { "Connected to \($0)" } ?? (model.listening ? "Waiting for watch" : "Starting"))
+                Text(model.watchName.map { "Connected to \($0)" } ?? (model.listening ? "Waiting for watch or phone" : "Starting"))
                     .font(Theme.body(12)).foregroundStyle(model.watchName != nil ? Theme.text : Theme.dim)
             }
             Spacer()
@@ -179,7 +179,7 @@ struct MenuContent: View {
             Kicker("Pairing code")
             Text(p.code.prefix(3) + " " + p.code.suffix(3))
                 .font(Theme.doto(40)).foregroundStyle(Theme.text)
-            Text("Allow \(p.watchName) only if the watch shows the same code.")
+            Text("Allow \(p.watchName) only if it shows the same code.")
                 .font(Theme.body(12)).foregroundStyle(Theme.dim)
             HStack {
                 Button("Deny") { model.decide(false) }.buttonStyle(PillButtonStyle())
@@ -193,7 +193,7 @@ struct MenuContent: View {
     private var pairingWaiting: some View {
         HStack(spacing: 10) {
             StatusDot(glyph: .busy, size: 8)
-            Text("On the watch, open Settings, then Mac, and pick this Mac.")
+            Text("On your watch or phone, open Settings, then Mac, and pick this Mac.")
                 .font(Theme.body(12)).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
@@ -230,9 +230,9 @@ struct MenuContent: View {
     private var watchesList: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Kicker("Paired watches")
+                Kicker("Paired devices")
                 Spacer()
-                Button("Pair new watch") { model.openPairing() }
+                Button("Pair new device") { model.openPairing() }
                     .buttonStyle(PillButtonStyle(primary: true))
                     .disabled(model.pairingUntil != nil || model.pending != nil)
             }
@@ -265,7 +265,7 @@ struct MenuContent: View {
                 stat(String(format: "%.2f", model.injectP95), "p95 ms")
                 stat("\(model.injectCount)", "events")
             }
-            Text("Port \(model.port.map { "\($0)" } ?? "–"). Round trip is shown on the watch.")
+            Text("Port \(model.port.map { "\($0)" } ?? "–"). Round trip is shown on the watch or phone.")
                 .font(Theme.body(11)).foregroundStyle(Theme.dim)
         }
         .card()

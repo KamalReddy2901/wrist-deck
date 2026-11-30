@@ -55,7 +55,7 @@ high-speed camera; procedure in TESTING.md.
 ## Security
 
 - Pairing: X25519 with a hash commitment and 6-digit numeric comparison; the user approves on the
-  Mac, and the Mac only accepts pairing while *Pair New Watch…* is open (2 min).
+  Mac, and the Mac only accepts pairing while *Pair new device* is open (2 min).
 - Sessions: fresh ephemeral X25519 per connection mixed with the 32-byte pairing key; both sides
   prove the pairing key with HMAC before any input is accepted.
 - Records: AES-256-GCM with per-direction counters (no replay, reorder or forgery).
@@ -76,11 +76,21 @@ high-speed camera; procedure in TESTING.md.
 - Battery: the link is opened when the app comes to the foreground and closed 20 s after it leaves;
   the low-latency Wi-Fi lock is held only while Remote or Trackpad is visible.
 
+## Several devices
+
+Each watch or phone pairs separately and has its own key. The Mac keeps every authenticated session
+live at once and injects input from any of them; a device that reconnects replaces only its own
+stale session. When any device disconnects the Mac releases all held keys and buttons (it does not
+track which device pressed what), which errs on the side of never leaving a button stuck.
+
 ## Code map
 
 - `android/core` (pure Kotlin, JVM-tested): `Protocol`, `Crypto`, `Handshake`, `TcpTransport`,
   `OutboundQueue`, `Trackpad` (gestures + acceleration), `LatencyStats`, `InputTransport`.
-- `android/wear`: `WristDeckApp` (LinkController, Haptics), `WifiLink`, `BluetoothHidTransport`,
-  `Storage` (settings, pairing), `ui/` screens.
+- `android/shared` (Android library used by both apps): `app.wristdeck.link` (`LinkController`,
+  `Haptics`, `WifiLink`, `BluetoothHidTransport`, `Storage` for settings and pairing) and
+  `app.wristdeck.design` (Nothing OS 5.0 tokens, fonts and shared controls such as `PressButton`).
+- `android/wear`: `WristDeckApp`, `MainActivity`, `ui/` watch screens (round layouts, bezel ring).
+- `android/phone`: `WristDeckPhoneApp`, `MainActivity` (volume keys), `ui/` phone screens.
 - `mac/Sources/WristDeckCore`: protocol, crypto, `ServerSession` state machine (tested).
 - `mac/Sources/WristDeck`: `Server`, `Injector`, `Store`, `App` (menu UI).

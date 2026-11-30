@@ -1,11 +1,13 @@
 # Wrist Deck
 
-Turns a Galaxy Watch 7 into a wireless presentation remote and trackpad for a Mac.
+Turns a Galaxy Watch 7, or any Android phone (Android 13+), into a wireless presentation remote
+and trackpad for a Mac.
 
 - **Remote**: ←, → and Space as real keyboard events (Keynote, PowerPoint, Google Slides, PDF viewers, YouTube…).
 - **Trackpad**: relative cursor, tap to click, double tap, tap-and-drag, long press or two-finger tap for right click, two-finger or bezel scroll.
 
-Two parts: a Wear OS app (`android/`) and a small macOS menu-bar companion (`mac/`) that receives
+Three parts: a Wear OS app (`android/wear`), an Android phone app (`android/phone`) and a small
+macOS menu-bar companion (`mac/`) that receives
 input over an encrypted local-network link and posts it with Core Graphics. An experimental
 Bluetooth HID mode (watch acts as a Bluetooth keyboard/mouse, no Mac app) is in the watch's
 *Settings → Bluetooth HID lab*; see [ARCHITECTURE.md](ARCHITECTURE.md) for why it is not the default yet.
@@ -47,14 +49,25 @@ Wireless ADB (watch and Mac on the same Wi-Fi):
 If `adb pair` reports a protocol fault, the code or port went stale: reopen *Pair new device* and
 run step 4 within a few seconds. If install says signatures don't match, `adb uninstall app.wristdeck` first.
 
+## Install on an Android phone
+
+Build: `cd android && ./gradlew :phone:assembleRelease` → `phone/build/outputs/apk/release/phone-release.apk`
+(package `app.wristdeck.phone`, sideload build signed with the local debug key).
+
+Phone: Settings → About phone → tap *Build number* 7 times, then Developer options → **USB debugging**
+(or **Wireless debugging**, paired the same way as the watch). Then `adb install -r phone-release.apk`.
+With both the watch and the phone connected, pick one with `adb -s <serial> install -r …` (`adb devices`
+lists serials).
+
 ## Pair
 
-1. Mac: menu-bar icon → **Pair new watch** (pairing stays open for 2 minutes).
-2. Watch: open Wrist Deck → tap **Remote** (or Settings → Mac). Your Mac appears; tap it.
+1. Mac: menu-bar icon → **Pair new device** (pairing stays open for 2 minutes).
+2. Watch or phone: open Wrist Deck → tap **Remote** (or Settings → Mac). Your Mac appears; tap it.
    If it doesn't, choose *Enter IP address* (Mac: System Settings → Wi-Fi → Details → IP address).
 3. Both screens show the same 6-digit code. Click **Allow** on the Mac.
 
-From then on the watch reconnects by itself whenever the app is open.
+From then on the device reconnects by itself whenever the app is open. Pair the watch and the
+phone separately; both can stay connected to the Mac at the same time.
 
 ## Use
 
@@ -65,7 +78,11 @@ From then on the watch reconnects by itself whenever the app is open.
   Swipe-to-close is disabled so trackpad strokes can't close the app mid-presentation.
 - Remote buttons fire on touch-down. *Keep screen on* is on by default while the remote is open.
 - Trackpad: see [PRODUCT.md](PRODUCT.md#trackpad-gestures). Speed, acceleration and scroll are in Settings.
-- Mac menu: **Remote input** switch disables all input instantly; **Remove** revokes a watch.
+- Phone: big ← / → halves and a wide Space key; volume up / down also change slides while the remote
+  is open (Settings → *Volume keys change slides*). The trackpad fills the screen with **Left** and
+  **Right** buttons under it that you can hold while dragging with another finger. Back is the system
+  Back gesture; the trackpad blocks edge swipes inside its area.
+- Mac menu: **Remote input** switch disables all input instantly; **Remove** revokes a device.
 
 ## Troubleshooting
 

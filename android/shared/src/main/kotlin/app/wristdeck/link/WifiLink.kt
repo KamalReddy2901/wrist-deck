@@ -1,4 +1,4 @@
-package app.wristdeck.wear
+package app.wristdeck.link
 
 import android.content.Context
 import android.net.ConnectivityManager

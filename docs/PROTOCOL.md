@@ -20,7 +20,7 @@ JCA/Conscrypt on the watch, CryptoKit on the Mac. Strings are `u8 length | UTF-8
 
 ## Pairing (numeric comparison with commitment)
 
-The Mac must be in pairing mode (menu → *Pair New Watch…*, open for 2 minutes).
+The Mac must be in pairing mode (menu → *Pair new device*, open for 2 minutes).
 
 | # | Dir | Body |
 |---|-----|------|

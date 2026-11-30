@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "WristDeck"
-include(":core", ":wear")
+include(":core", ":shared", ":wear", ":phone")

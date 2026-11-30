@@ -1,4 +1,4 @@
-package app.wristdeck.wear
+package app.wristdeck.link
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -25,6 +25,8 @@ data class Prefs(
     val keepAwake: Boolean = true,
     val haptics: Boolean = true,
     val bezelSlides: Boolean = false,
+    /** Phone only: volume up / down send → / ← while the remote is open. */
+    val volumeKeys: Boolean = true,
     val transport: TransportMode = TransportMode.MAC_APP,
 )
 
@@ -42,6 +44,7 @@ class Settings(context: Context) {
         keepAwake = sp.getBoolean("keepAwake", true),
         haptics = sp.getBoolean("haptics", true),
         bezelSlides = sp.getBoolean("bezelSlides", false),
+        volumeKeys = sp.getBoolean("volumeKeys", true),
         transport = runCatching { TransportMode.valueOf(sp.getString("transport", null)!!) }.getOrDefault(TransportMode.MAC_APP),
     )
 
@@ -56,6 +59,7 @@ class Settings(context: Context) {
             .putBoolean("keepAwake", p.keepAwake)
             .putBoolean("haptics", p.haptics)
             .putBoolean("bezelSlides", p.bezelSlides)
+            .putBoolean("volumeKeys", p.volumeKeys)
             .putString("transport", p.transport.name)
             .apply()
     }

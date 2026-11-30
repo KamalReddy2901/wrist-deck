@@ -5,6 +5,7 @@
 - v0.1 Feasibility: environment inspected; Bluetooth HID feasibility build (HID lab) written; network architecture chosen and documented.
 - v0.2 Remote: three keys, pairing, auto-reconnect, keep-awake, haptics.
 - v0.3 Trackpad: acceleration, click/double/drag/right click, two-finger and bezel scroll, sensitivity settings, diagnostics.
+- v0.6 Phone app sharing the link and design code with the watch; Mac accepts several devices at once.
 - v0.4–v0.5 Design: Nothing-style pass, then Nothing OS 5.0 tokens on watch and Mac, checked at 192 dp and 227 dp.
 
 ## Next

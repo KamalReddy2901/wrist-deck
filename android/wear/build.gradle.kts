@@ -11,8 +11,8 @@ android {
         applicationId = "app.wristdeck"
         minSdk = 33 // X25519 in the platform crypto provider; Galaxy Watch 7 ships Wear OS 5 (API 34)
         targetSdk = 36 // stay on the Wear OS 6 behaviour set until tested on 37
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     buildTypes {
@@ -32,7 +32,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":core"))
+    implementation(project(":shared"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

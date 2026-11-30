@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-11-30
+
+Android phone app. No protocol changes; existing pairings keep working.
+
+- Phone app (`android/phone`, package `app.wristdeck.phone`): Home, Remote, Trackpad, Settings, Pair,
+  Diagnostics and Bluetooth HID lab in the Nothing OS 5.0 system. Remote has tall ← / → halves, a wide
+  Space key and optional volume-key slide control; Trackpad has a large surface and hold-able Left / Right
+  buttons, and blocks the Back edge swipe inside the surface.
+- Shared Android library (`android/shared`): link, pairing storage, settings, haptics, Bluetooth HID and
+  the design tokens moved out of the watch app so both apps use one copy. Watch behaviour unchanged.
+- Mac: several paired devices can be connected at once (watch and phone), so they no longer replace
+  each other's session. Menu copy now says devices instead of watches.
+- Tests: phone screenshot test at 412 × 915 dp and 360 × 740 dp.
+
 ## 0.5.0 — 2026-11-30
 
 Nothing OS 5.0 pass, shared with Kamal's other wrist apps. No behaviour, protocol or input-path changes.

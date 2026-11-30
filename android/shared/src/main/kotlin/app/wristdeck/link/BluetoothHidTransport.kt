@@ -1,4 +1,4 @@
-package app.wristdeck.wear
+package app.wristdeck.link
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -91,7 +91,7 @@ class BluetoothHidTransport(private val context: Context) : InputTransport {
     private fun register() {
         val h = hid ?: return
         val sdp = BluetoothHidDeviceAppSdpSettings(
-            "Wrist Deck", "Watch keyboard and trackpad", "Wrist Deck",
+            "Wrist Deck", "Wireless keyboard and trackpad", "Wrist Deck",
             BluetoothHidDevice.SUBCLASS1_COMBO, DESCRIPTOR,
         )
         val ok = h.registerApp(sdp, null, null, executor, object : BluetoothHidDevice.Callback() {

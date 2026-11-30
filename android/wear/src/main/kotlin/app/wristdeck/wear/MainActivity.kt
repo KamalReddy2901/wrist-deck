@@ -15,7 +15,7 @@ import app.wristdeck.wear.ui.DiagnosticsScreen
 import app.wristdeck.wear.ui.HidLabScreen
 import app.wristdeck.wear.ui.HomeScreen
 import app.wristdeck.wear.ui.PairScreen
-import app.wristdeck.wear.ui.Palette
+import app.wristdeck.design.Palette
 import app.wristdeck.wear.ui.RemoteScreen
 import app.wristdeck.wear.ui.SettingsScreen
 import app.wristdeck.wear.ui.TrackpadScreen

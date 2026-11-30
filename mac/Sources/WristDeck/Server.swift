@@ -11,8 +11,10 @@ protocol ServerDelegate: AnyObject {
     func pairingFinished(_ watch: PairedWatch?)
 }
 
-/// Local-network listener for the watch. One TCP connection per watch session, TCP_NODELAY on,
-/// DSCP voice class, Bonjour-advertised. Only connections from private/link-local addresses are
+/// Local-network listener for paired devices (watch and phone). One TCP connection per device
+/// session, TCP_NODELAY on, DSCP voice class, Bonjour-advertised. Several paired devices can be
+/// live at once (say the watch and the phone); a device that reconnects replaces only its own
+/// stale session. Only connections from private/link-local addresses are
 /// accepted, nothing is processed before authentication, and the only things an authenticated
 /// watch can do are the arrow/space keys and pointer actions in `InputMessage`.
 final class Server {
@@ -23,7 +25,7 @@ final class Server {
     private let injector = Injector()
     private var listener: NWListener?
     private var connections: [ObjectIdentifier: Connection] = [:]
-    private var live: Connection?
+    private var live: [Connection] = []
     let injectStats = LatencyRing()
 
     // Read on the network queue, written from the main queue.
@@ -151,16 +153,22 @@ final class Server {
     // MARK: Called by Connection (network queue)
 
     fileprivate func established(_ c: Connection, _ w: PairedWatch) {
-        if let old = live, old !== c {
+        for old in live where old !== c && old.watchId == w.id {
             injector.releaseAll()
             old.close("replaced by a newer session")
         }
-        live = c
-        DispatchQueue.main.async { self.delegate?.sessionChanged(watchName: w.name) }
+        if !live.contains(where: { $0 === c }) { live.append(c) }
+        reportSessions()
+    }
+
+    private func reportSessions() {
+        let names = live.compactMap { $0.deviceName }
+        let label: String? = names.isEmpty ? nil : names.joined(separator: ", ")
+        DispatchQueue.main.async { self.delegate?.sessionChanged(watchName: label) }
     }
 
     fileprivate func input(_ c: Connection, _ m: InputMessage, receivedAt t0: UInt64) {
-        guard c === live else { return }
+        guard live.contains(where: { $0 === c }) else { return }
         switch m {
         case .ping(let t):
             let pong = ServerSession.pong(echo: t, injectP50: injectStats.percentile(0.5), injectP95: injectStats.percentile(0.95))
@@ -177,10 +185,10 @@ final class Server {
 
     fileprivate func closed(_ c: Connection) {
         connections[ObjectIdentifier(c)] = nil
-        if c === live {
-            injector.releaseAll() // never leave a key or button held when the watch goes away
-            live = nil
-            DispatchQueue.main.async { self.delegate?.sessionChanged(watchName: nil) }
+        if let i = live.firstIndex(where: { $0 === c }) {
+            live.remove(at: i)
+            injector.releaseAll() // never leave a key or button held when a device goes away
+            reportSessions()
         }
     }
 
@@ -205,7 +213,10 @@ final class Server {
     }
 
     func pushStatus() {
-        live?.sendEncrypted(Data([Proto.status, flags]))
+        queue.async { [self] in
+            let status = Data([Proto.status, flags])
+            for c in live { c.sendEncrypted(status) }
+        }
     }
 
     func revoke(_ id: Data) {
@@ -234,6 +245,7 @@ private final class Connection {
     private var pairingAsked = false
     private var pairedDone = false
     private(set) var watchId: Data?
+    private(set) var deviceName: String?
 
     init(_ nw: NWConnection, session: ServerSession, server: Server) {
         self.nw = nw; self.session = session; self.server = server
@@ -290,7 +302,7 @@ private final class Connection {
             case .send(let body): write(body)
             case .askUser(let code, let name): pairingAsked = true; server.askUser(self, code: code, watchName: name)
             case .paired(let w): pairedDone = true; server.paired(w)
-            case .established(let w): watchId = w.id; server.established(self, w)
+            case .established(let w): watchId = w.id; deviceName = w.name; server.established(self, w)
             case .input(let m): server.input(self, m, receivedAt: t0)
             case .close(let why):
                 // Let queued writes (e.g. an ERROR record) flush before closing.

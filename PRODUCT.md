@@ -1,7 +1,7 @@
 # Product
 
-Wrist Deck makes a Galaxy Watch 7 feel like a physical wireless presentation remote and trackpad
-for a Mac. Priorities, in order: very low latency, reliable connection, excellent gestures,
+Wrist Deck makes a Galaxy Watch 7 (or an Android phone) feel like a physical wireless presentation
+remote and trackpad for a Mac. Priorities, in order: very low latency, reliable connection, excellent gestures,
 simplicity, premium industrial design, low battery use. Responsiveness beats visual effects.
 
 ## Version 1 scope (only these)
@@ -18,6 +18,18 @@ Out of scope unless requested: media dashboards, app launchers, AI, automation, 
 - Mac posts key-down and key-up together, so a key can never stick.
 - Pressing while disconnected gives an error buzz and sends nothing, and nothing is queued for later.
 - Optional: keep screen on (default on), bezel turns change slides (default off).
+
+## Phone app
+
+Same two tools, same Mac app, protocol and pairing; device-agnostic (Android 13+, tested in layout
+at 360 × 740 dp and 412 × 915 dp).
+
+- Remote: two tall ← / → halves and a full-width Space key, all firing on touch-down. Volume up = →,
+  volume down = ← while the remote is open (on by default; key repeats ignored; the volume never changes).
+- Trackpad: a large surface with the same gestures as the watch (bezel scroll aside), plus Left and
+  Right buttons that send button-down on touch and button-up on release, so you can hold one and drag.
+  The outline lights white while a drag is held.
+- Settings, pairing, diagnostics and the Bluetooth HID lab match the watch.
 
 ## Trackpad gestures
 

@@ -1,5 +1,6 @@
 package app.wristdeck.wear.ui
 
+import app.wristdeck.design.*
 import android.app.Activity
 import android.os.SystemClock
 import android.view.WindowManager
@@ -46,7 +47,7 @@ import app.wristdeck.core.GestureSink
 import app.wristdeck.core.PointerAcceleration
 import app.wristdeck.core.Proto
 import app.wristdeck.core.TrackpadGestures
-import app.wristdeck.wear.LinkController
+import app.wristdeck.link.LinkController
 import kotlin.math.abs
 
 @Composable

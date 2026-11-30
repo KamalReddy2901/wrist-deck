@@ -15,7 +15,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.wristdeck.wear.ui.HomeScreen
-import app.wristdeck.wear.ui.Palette
+import app.wristdeck.design.Palette
 import app.wristdeck.wear.ui.RemoteScreen
 import app.wristdeck.wear.ui.SettingsScreen
 import app.wristdeck.wear.ui.TrackpadScreen
