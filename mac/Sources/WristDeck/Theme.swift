@@ -63,7 +63,9 @@ enum Glyph { case ready, busy, attention }
 struct StatusDot: View {
     let glyph: Glyph
     var size: CGFloat = 8
-    @State private var dim = false
+    // The SwiftUI State macro plugin is unavailable with Command Line Tools alone.
+    private typealias DotState = SwiftUI.State<Bool>
+    @DotState private var dim = false
     var body: some View {
         Circle()
             .fill(glyph == .attention ? Theme.red : Theme.text)
