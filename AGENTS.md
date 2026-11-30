@@ -17,3 +17,9 @@ Read README, PRODUCT, ARCHITECTURE and docs/PROTOCOL.md before changing anything
 Cloud build box notes: Android SDK at ~/android-sdk (platforms 36 and 37, build-tools 36); Maven
 Central can 404 behind the proxy, so ~/.gradle/init.d/mirror.gradle.kts puts the Google mirror first.
 No Swift toolchain in the cloud: Swift builds and tests run on the Mac.
+
+Kamal's Mac has Command Line Tools only (no Xcode): no XCTest, so `swift test` can't run there, and no
+SwiftUI macro plugins. Don't use macro-backed attributes such as `@State`, `@Observable` or `#Preview`
+in the Mac app; use `ObservableObject` / `@Published` / `@StateObject`, or spell the wrapper type out
+(see `DotState` in Theme.swift). `build-app.sh` uses `--build-system native` because the default Swift
+Build system fails to initialise with Command Line Tools.

@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --arch arm64
-BIN="$(swift build -c release --arch arm64 --show-bin-path)/WristDeck"
+swift build -c release --arch arm64 --build-system native
+BIN="$(swift build -c release --arch arm64 --build-system native --show-bin-path)/WristDeck"
 
 APP="dist/Wrist Deck.app"
 rm -rf "$APP"
